@@ -1,4 +1,13 @@
 const $ = (id) => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 let offers = JSON.parse(localStorage.getItem("coia_offers") || "[]");
 const pages = ["dashboard","offers","approval","schedule","results"];
 const titles = {dashboard:"Visão geral",offers:"Minhas ofertas",approval:"Aprovar anúncios",schedule:"Programação",results:"Resultados"};
@@ -26,5 +35,5 @@ $("approvalList").innerHTML=pending.length?pending.map(o=>card(o)).join(""):`<di
 $("scheduledList").innerHTML=approved.length?approved.map(o=>card(o,false)).join(""):`<div class="empty-state"><span>🗓️</span><b>Nenhuma oferta aprovada</b><small>As ofertas aprovadas aparecerão aqui.</small></div>`;
 bindActions();}
 ["offerSearch","platformFilter","statusFilter"].forEach(id=>$(id).addEventListener("input",render));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 render();
