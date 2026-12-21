@@ -18,13 +18,48 @@ function go(page){pages.forEach(p=>$("page-"+p).classList.toggle("active",p===pa
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-function openDialog(){$("offerDialog").showModal();}
+function openDialog(){
+  $("offerForm").reset();
+  delete $("offerForm").dataset.editId;
+  $("offerDialog").showModal();
+}
 ["addTop","addOffer","firstAdd"].forEach(id=>$(id).addEventListener("click",openDialog));
 ["closeDialog","cancelDialog"].forEach(id=>$(id).addEventListener("click",()=>$("offerDialog").close()));
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600);}
-$("offerForm").addEventListener("submit",e=>{e.preventDefault();const link=$("productLink").value.trim();if(!/^https?:\/\//i.test(link)){toast("Insira um link válido começando com http:// ou https://.");return;}offers.unshift({id:Date.now(),name:$("productName").value.trim(),platform:$("productPlatform").value,link,price:$("productPrice").value,commission:$("productCommission").value,status:"Pendente",created:new Date().toISOString()});e.target.reset();$("offerDialog").close();save();go("offers");toast("Oferta cadastrada e enviada para aprovação.");});
-function card(o,actions=true){return `<article class="offer-card"><div class="product-icon">${o.platform==="Shopee"?"🛍️":"🤝"}</div><div class="product-info"><h4>${escapeHtml(o.name)}</h4><div class="product-meta"><span>${escapeHtml(o.platform)}</span><span>•</span><span>${o.commission?escapeHtml(o.commission)+"% comissão estimada":"Comissão não informada"}</span></div><div class="product-price">${money(o.price)}</div></div><span class="status ${statusClass(o.status)}">${o.status}</span><div class="product-actions">${actions&&o.status==="Pendente"?`<button class="mini-btn approve" data-action="approve" data-id="${o.id}">✓ Aprovar</button><button class="mini-btn reject" data-action="reject" data-id="${o.id}">Rejeitar</button>`:""}<button class="mini-btn" data-action="copy" data-id="${o.id}">Copiar link</button><button class="mini-btn" data-action="delete" data-id="${o.id}">Excluir</button></div></article>`;}
+$("offerForm").addEventListener("submit",e=>{e.preventDefault();const link=$("productLink").value.trim();if(!/^https?:\/\//i.test(link)){toast("Insira um link válido começando com http:// ou https://.");return;}const editId = Number(e.target.dataset.editId);
+if(editId){
+  const existing = offers.find(o=>o.id===editId);
+  if(existing){
+    Object.assign(existing,{
+      name:$("productName").value.trim(),
+      platform:$("productPlatform").value,
+      link:link,
+      price:$("productPrice").value,
+      commission:$("productCommission").value,
+      status:"Pendente"
+    });
+    delete e.target.dataset.editId;
+    e.target.reset();
+    $("offerDialog").close();
+    save();
+    go("offers");
+    toast("Oferta atualizada com sucesso.");
+    return;
+  }
+}
+offers.unshift({id:Date.now(),name:$("productName").value.trim(),platform:$("productPlatform").value,link,price:$("productPrice").value,commission:$("productCommission").value,status:"Pendente",created:new Date().toISOString()});e.target.reset();$("offerDialog").close();save();go("offers");toast("Oferta cadastrada e enviada para aprovação.");});
+function card(o,actions=true){return `<article class="offer-card"><div class="product-icon">${o.platform==="Shopee"?"🛍️":"🤝"}</div><div class="product-info"><h4>${escapeHtml(o.name)}</h4><div class="product-meta"><span>${escapeHtml(o.platform)}</span><span>•</span><span>${o.commission?escapeHtml(o.commission)+"% comissão estimada":"Comissão não informada"}</span></div><div class="product-price">${money(o.price)}</div></div><span class="status ${statusClass(o.status)}">${o.status}</span><div class="product-actions">${actions&&o.status==="Pendente"?`<button class="mini-btn approve" data-action="approve" data-id="${o.id}">✓ Aprovar</button><button class="mini-btn reject" data-action="reject" data-id="${o.id}">Rejeitar</button>`:""}<button class="mini-btn" data-action="copy" data-id="${o.id}">Copiar link</button><button class="mini-btn" data-action="delete" data-id="${o.id}">Excluir</button><button class="mini-btn" data-action="edit" data-id="${o.id}">Editar</button></div></article>`;}
 function bindActions(){document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",async()=>{const o=offers.find(x=>x.id===Number(b.dataset.id));if(!o)return;
+if(b.dataset.action==="edit"){
+  openDialog();
+  $("offerForm").dataset.editId=o.id;
+  $("productName").value=o.name;
+  $("productPlatform").value=o.platform;
+  $("productLink").value=o.link;
+  $("productPrice").value=o.price;
+  $("productCommission").value=o.commission;
+  return;
+}
 if(b.dataset.action==="delete"){
   if(confirm("Deseja realmente excluir esta oferta?")){
     offers=offers.filter(x=>x.id!==o.id);
