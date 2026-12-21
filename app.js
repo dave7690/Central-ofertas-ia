@@ -72,6 +72,7 @@ if(b.dataset.action==="whatsapp"){
   );
   return;
 }
+  if(b.dataset.action==="generate"){
   const anuncio = [
     "🔥 CONFIRA ESTA OFERTA!",
     "",
