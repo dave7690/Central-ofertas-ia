@@ -48,8 +48,30 @@ if(editId){
   }
 }
 offers.unshift({id:Date.now(),name:$("productName").value.trim(),platform:$("productPlatform").value,link,price:$("productPrice").value,commission:$("productCommission").value,status:"Pendente",created:new Date().toISOString()});e.target.reset();$("offerDialog").close();save();go("offers");toast("Oferta cadastrada e enviada para aprovação.");});
-function card(o,actions=true){return `<article class="offer-card"><div class="product-icon">${o.platform==="Shopee"?"🛍️":"🤝"}</div><div class="product-info"><h4>${escapeHtml(o.name)}</h4><div class="product-meta"><span>${escapeHtml(o.platform)}</span><span>•</span><span>${o.commission?escapeHtml(o.commission)+"% comissão estimada":"Comissão não informada"}</span></div><div class="product-price">${money(o.price)}</div></div><span class="status ${statusClass(o.status)}">${o.status}</span><div class="product-actions">${actions&&o.status==="Pendente"?`<button class="mini-btn approve" data-action="approve" data-id="${o.id}">✓ Aprovar</button><button class="mini-btn reject" data-action="reject" data-id="${o.id}">Rejeitar</button>`:""}<button class="mini-btn" data-action="copy" data-id="${o.id}">Copiar link</button><button class="mini-btn" data-action="delete" data-id="${o.id}">Excluir</button><button class="mini-btn" data-action="edit" data-id="${o.id}">Editar</button></div></article>`;}
+function card(o,actions=true){return `<article class="offer-card"><div class="product-icon">${o.platform==="Shopee"?"🛍️":"🤝"}</div><div class="product-info"><h4>${escapeHtml(o.name)}</h4><div class="product-meta"><span>${escapeHtml(o.platform)}</span><span>•</span><span>${o.commission?escapeHtml(o.commission)+"% comissão estimada":"Comissão não informada"}</span></div><div class="product-price">${money(o.price)}</div></div><span class="status ${statusClass(o.status)}">${o.status}</span><div class="product-actions">${actions&&o.status==="Pendente"?`<button class="mini-btn approve" data-action="approve" data-id="${o.id}">✓ Aprovar</button><button class="mini-btn reject" data-action="reject" data-id="${o.id}">Rejeitar</button>`:""}<button class="mini-btn" data-action="copy" data-id="${o.id}">Copiar link</button><button class="mini-btn" data-action="delete" data-id="${o.id}">Excluir</button><button class="mini-btn" data-action="edit" data-id="${o.id}">Editar</button><button class="mini-btn" data-action="generate" data-id="${o.id}">Gerar anúncio</button></div></article>`;}
 function bindActions(){document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",async()=>{const o=offers.find(x=>x.id===Number(b.dataset.id));if(!o)return;
+if(b.dataset.action==="generate"){
+  const anuncio = [
+    "🔥 CONFIRA ESTA OFERTA!",
+    "",
+    "🛍️ "+o.name,
+    "💰 "+money(o.price),
+    "📦 Plataforma: "+o.platform,
+    "",
+    "🛒 Confira o produto:",
+    o.link,
+    "",
+    "Link de afiliado. Preço sujeito a alteração."
+  ].join("\n");
+
+  try{
+    await navigator.clipboard.writeText(anuncio);
+    toast("Anúncio gerado e copiado com sucesso!");
+  }catch{
+    window.prompt("Copie seu anúncio:",anuncio);
+  }
+  return;
+}
 if(b.dataset.action==="edit"){
   openDialog();
   $("offerForm").dataset.editId=o.id;
