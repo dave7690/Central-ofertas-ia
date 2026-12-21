@@ -104,6 +104,9 @@
       <label>Nome do produto<input id="productName" required maxlength="100" placeholder="Ex.: Fone Bluetooth"></label>
       <label>Plataforma<select id="productPlatform" required><option value="Shopee">Shopee</option><option value="Mercado Livre">Mercado Livre</option></select></label>
       <label>Seu link de afiliado<input id="productLink" type="url" required placeholder="https://..."></label>
+      <label>Imagem do produto (opcional)
+  <input id="productImage" type="url" placeholder="https://...">
+</label>
       <div class="form-grid"><label>Preço (R$)<input id="productPrice" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Comissão estimada (%)<input id="productCommission" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 8"></label></div>
       <p class="form-hint">Use seu link gerado pelo programa oficial de afiliados. Preço e comissão são opcionais e devem ser conferidos na plataforma.</p>
       <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancelDialog">Cancelar</button><button type="submit" class="primary-btn">Salvar oferta</button></div>
