@@ -336,6 +336,9 @@ addButton.addEventListener("click", () => {
   $("productName").value = p.title;
   $("productPlatform").value = "Shopee";
   $("productLink").value = "";
+  if ($("productImage")) {
+  $("productImage").value = p.image_link || "";
+}
   $("productPrice").value = Number(p.sale_price || p.price);
 });
 
