@@ -167,12 +167,40 @@ window.open(
     "Link de afiliado. Preço sujeito a alteração."
   ].join("\n");
 
-  try{
+ try {
+  if (o.image && window.ClipboardItem) {
+    const imagem = fetch(o.image).then(async resposta => {
+      if (!resposta.ok) throw new Error("Imagem indisponível");
+      const bitmap = await createImageBitmap(await resposta.blob());
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext("2d").drawImage(bitmap, 0, 0);
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Imagem inválida")), "image/png");
+      });
+    });
+
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        "image/png": imagem,
+        "text/plain": new Blob([anuncio], {type: "text/plain"})
+      })
+    ]);
+
+    toast("Imagem e anúncio copiados!");
+  } else {
     await navigator.clipboard.writeText(anuncio);
-    toast("Anúncio gerado e copiado com sucesso!");
-  }catch{
-    window.prompt("Copie seu anúncio:",anuncio);
+    toast("Texto do anúncio copiado!");
   }
+} catch {
+  try {
+    await navigator.clipboard.writeText(anuncio);
+    toast("Somente o texto foi copiado.");
+  } catch {
+    window.prompt("Copie seu anúncio:", anuncio);
+  }
+}
   return;
 }
 if(b.dataset.action==="edit"){
