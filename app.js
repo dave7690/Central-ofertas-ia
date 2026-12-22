@@ -86,7 +86,13 @@ if(b.dataset.action==="whatsapp"){
     };
 
     if(navigator.canShare(dados)){
-      await navigator.share(dados);
+      try {
+  await navigator.clipboard.writeText(anuncio);
+} catch {
+  window.prompt("Copie a legenda do anúncio:", anuncio);
+}
+
+await navigator.share({files: [arquivo]});
       return;
     }
   }catch(erro){
