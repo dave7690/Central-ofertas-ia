@@ -66,7 +66,7 @@ if(b.dataset.action==="whatsapp"){
 ].join("\n");
 
   window.open(
-    "https://wa.me/?text="+encodeURIComponent(anuncio),
+    "https://api.whatsapp.com/send?text="+encodeURIComponent(anuncio),
     "_blank",
     "noopener,noreferrer"
   );
