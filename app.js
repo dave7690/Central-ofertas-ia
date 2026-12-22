@@ -26,6 +26,23 @@ function openDialog(){
 ["addTop","addOffer","firstAdd"].forEach(id=>$(id).addEventListener("click",openDialog));
 ["closeDialog","cancelDialog"].forEach(id=>$(id).addEventListener("click",()=>$("offerDialog").close()));
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600);}
+$("productLink").addEventListener("input", () => {
+  try {
+    const host = new URL($("productLink").value.trim()).hostname.toLowerCase();
+
+    if (host === "shopee.com.br" || host.endsWith(".shopee.com.br")) {
+      $("productPlatform").value = "Shopee";
+    } else if (
+      host === "mercadolivre.com.br" ||
+      host.endsWith(".mercadolivre.com.br") ||
+      host === "meli.la"
+    ) {
+      $("productPlatform").value = "Mercado Livre";
+    }
+  } catch {
+    // Aguarda um link válido.
+  }
+});
 $("offerForm").addEventListener("submit",e=>{e.preventDefault();const link=$("productLink").value.trim();if(!/^https?:\/\//i.test(link)){toast("Insira um link válido começando com http:// ou https://.");return;}const editId = Number(e.target.dataset.editId);
 if(editId){
   const existing = offers.find(o=>o.id===editId);
