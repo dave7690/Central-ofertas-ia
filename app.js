@@ -53,17 +53,17 @@ function card(o,actions=true){return `<article class="offer-card"><div class="pr
 function bindActions(){document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",async()=>{const o=offers.find(x=>x.id===Number(b.dataset.id));if(!o)return;
 if(b.dataset.action==="whatsapp"){
   const anuncio=[
-    "🔥 CONFIRA ESTA OFERTA!",
-    "",
-    "🛍️ "+o.name,
-    "💰 "+money(o.price),
-    "📦 Plataforma: "+o.platform,
-    "",
-    "🛒 Confira o produto:",
-    o.link,
-    "",
-    "Link de afiliado. Preço sujeito a alteração."
-  ].join("\n");
+  "\u{1F525} CONFIRA ESTA OFERTA!",
+  "",
+  "\u{1F6CD}\uFE0F "+o.name,
+  "\u{1F4B0} "+money(o.price),
+  "\u{1F4E6} Plataforma: "+o.platform,
+  "",
+  "\u{1F6D2} Confira o produto:",
+  o.link,
+  "",
+  "Link de afiliado. Preço sujeito a alteração."
+].join("\n");
 
   window.open(
     "https://wa.me/?text="+encodeURIComponent(anuncio),
