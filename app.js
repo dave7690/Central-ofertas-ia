@@ -9,8 +9,15 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 let offers = JSON.parse(localStorage.getItem("coia_offers") || "[]");
-const pages = ["dashboard","offers","approval","schedule","results"];
-const titles = {dashboard:"Visão geral",offers:"Minhas ofertas",approval:"Aprovar anúncios",schedule:"Programação",results:"Resultados"};
+const pages = ["dashboard","offers","catalog","approval","schedule","results"];
+const titles = {
+  dashboard:"Visão geral",
+  offers:"Minhas ofertas",
+  catalog:"Catálogo de produtos",
+  approval:"Aprovar anúncios",
+  schedule:"Programação",
+  results:"Resultados"
+};
 function save(){localStorage.setItem("coia_offers",JSON.stringify(offers));render();}
 function money(v){return v ? Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "Preço não informado";}
 function statusClass(s){return s==="Aprovada"?"approved":s==="Rejeitada"?"rejected":"";}
@@ -223,3 +230,130 @@ bindActions();}
 ["offerSearch","platformFilter","statusFilter"].forEach(id=>$(id).addEventListener("input",render));
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 render();
+// IMPORTADOR DE CATALOGO CSV
+(() => {
+  const fileInput = $("catalogFile");
+  if (!fileInput) return;
+
+  let catalog = [];
+
+  function readCSV(text) {
+    const rows = [];
+    let row = [], field = "", quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+
+      if (c === '"') {
+        if (quoted && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (c === "," && !quoted) {
+        row.push(field);
+        field = "";
+      } else if (c === "\n" && !quoted) {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (c !== "\r" || quoted) {
+        field += c;
+      }
+    }
+
+    if (field || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    const headers = rows.shift().map(h =>
+      h.replace(/^\uFEFF/, "").trim()
+    );
+
+    if (!headers.includes("title") ||
+        !headers.includes("price")) {
+      throw new Error("CSV incompatível");
+    }
+
+    return rows
+      .filter(r => r.length === headers.length)
+      .map(r => Object.fromEntries(
+        headers.map((h, i) => [h, r[i]])
+      ));
+  }
+
+  function showCatalog() {
+    const search = $("catalogSearch").value.toLowerCase();
+    const max = Number($("catalogMaxPrice").value) || Infinity;
+    const discount = Number($("catalogMinDiscount").value) || 0;
+
+    const filtered = catalog.filter(p => {
+      const price = Number(p.sale_price || p.price);
+
+      return p.title.toLowerCase().includes(search)
+        && Number.isFinite(price)
+        && price <= max
+        && Number(p.discount_percentage || 0) >= discount;
+    });
+
+    $("catalogCount").textContent =
+      catalog.length + " produtos importados | " +
+      filtered.length + " encontrados";
+
+    const results = $("catalogResults");
+    results.replaceChildren();
+
+    filtered.slice(0, 50).forEach(p => {
+      const item = document.createElement("article");
+      item.className = "panel";
+
+      const title = document.createElement("h3");
+      title.textContent = p.title;
+
+      const price = document.createElement("p");
+      price.textContent =
+        money(Number(p.sale_price || p.price));
+
+      const info = document.createElement("p");
+      info.textContent =
+        "Desconto: " + (p.discount_percentage || 0) + "%";
+
+      item.append(title, price, info);
+      results.append(item);
+    });
+
+    if (filtered.length > 50) {
+      const notice = document.createElement("p");
+      notice.textContent =
+        "Exibindo 50 produtos. Use os filtros para refinar.";
+      results.append(notice);
+    }
+  }
+
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    $("catalogCount").textContent = "Importando catálogo...";
+
+    try {
+      catalog = readCSV(await file.text());
+      showCatalog();
+      toast("Catálogo importado!");
+    } catch {
+      $("catalogCount").textContent = "Erro ao importar CSV.";
+      toast("Verifique o arquivo selecionado.");
+    }
+  });
+
+  [
+    "catalogSearch",
+    "catalogMaxPrice",
+    "catalogMinDiscount"
+  ].forEach(id => {
+    $(id).addEventListener("input", showCatalog);
+  });
+})();
