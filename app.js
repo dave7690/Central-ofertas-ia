@@ -321,7 +321,25 @@ render();
       info.textContent =
         "Desconto: " + (p.discount_percentage || 0) + "%";
 
-      item.append(title, price, info);
+     const addButton = document.createElement("button");
+addButton.type = "button";
+addButton.textContent = "+ Adicionar às minhas ofertas";
+addButton.style.background = "#ff7900";
+addButton.style.color = "#fff";
+addButton.style.border = "none";
+addButton.style.padding = "10px 16px";
+addButton.style.borderRadius = "8px";
+addButton.style.cursor = "pointer";
+
+addButton.addEventListener("click", () => {
+  openDialog();
+  $("productName").value = p.title;
+  $("productPlatform").value = "Shopee";
+  $("productLink").value = "";
+  $("productPrice").value = Number(p.sale_price || p.price);
+});
+
+item.append(title, price, info, addButton);
       results.append(item);
     });
 
