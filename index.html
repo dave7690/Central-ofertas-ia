@@ -20,6 +20,7 @@
       <nav>
         <button class="nav-item active" data-page="dashboard"><span>▦</span> Visão geral</button>
         <button class="nav-item" data-page="offers"><span>✦</span> Minhas ofertas</button>
+     <button class="nav-item" data-page="catalog"><span>▦</span> Catálogo de produtos</button>   
         <button class="nav-item" data-page="approval"><span>✓</span> Aprovar anúncios <b id="pendingNav">0</b></button>
         <button class="nav-item" data-page="schedule"><span>◷</span> Programação</button>
         <button class="nav-item" data-page="results"><span>↗</span> Resultados</button>
@@ -95,6 +96,33 @@
         </div>
         <article class="panel"><h3>Como os resultados serão conectados?</h3><p class="muted">Na próxima etapa, vamos estudar as ferramentas e relatórios oficiais de afiliados da Shopee e do Mercado Livre. Assim, os números exibidos poderão ser conferidos nas próprias plataformas.</p></article>
       </section>
+<section class="page" id="page-catalog">
+  <article class="panel">
+    <h3>Catálogo de produtos</h3>
+    <p class="muted">Importe o catálogo CSV da Shopee.</p>
+
+    <label>Selecionar catálogo CSV</label>
+    <input type="file" id="catalogFile" accept=".csv">
+
+    <p id="catalogCount">Nenhum produto importado.</p>
+
+    <label>Pesquisar produto</label>
+    <input type="search" id="catalogSearch"
+      placeholder="Digite o nome do produto...">
+
+    <div class="form-grid">
+      <label>Preço máximo (R$)
+        <input type="number" id="catalogMaxPrice" min="0" step="0.01">
+      </label>
+
+      <label>Desconto mínimo (%)
+        <input type="number" id="catalogMinDiscount" min="0" max="100">
+      </label>
+    </div>
+
+    <div id="catalogResults"></div>
+  </article>
+</section>
     </main>
   </div>
 
