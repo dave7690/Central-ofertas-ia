@@ -298,6 +298,23 @@ render();
         && price <= max
         && Number(p.discount_percentage || 0) >= discount;
     });
+    const sortMode = $("catalogSort")?.value || "discount";
+
+filtered.sort((a, b) => {
+  const priceA = Number(a.sale_price || a.price);
+  const priceB = Number(b.sale_price || b.price);
+
+  if (sortMode === "priceAsc") {
+    return priceA - priceB;
+  }
+
+  if (sortMode === "priceDesc") {
+    return priceB - priceA;
+  }
+
+  return Number(b.discount_percentage || 0)
+       - Number(a.discount_percentage || 0);
+});
 
     $("catalogCount").textContent =
       catalog.length + " produtos importados | " +
@@ -473,9 +490,10 @@ try {
   [
     "catalogSearch",
     "catalogMaxPrice",
-    "catalogMinDiscount"
+   "catalogMinDiscount",
+"catalogSort"
   ].forEach(id => {
-    $(id).addEventListener("input", showCatalog);
+    $(id)?.addEventListener("input", showCatalog);
   });
 loadCatalogDB()
   .then(products => {
