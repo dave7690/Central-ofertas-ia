@@ -51,3 +51,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Alinhamento dos botões do catálogo */
+#catalogResults .panel button:first-of-type {
+  margin-top: auto;
+}
