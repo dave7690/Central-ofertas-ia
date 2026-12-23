@@ -394,6 +394,59 @@ item.append(title, price, info, addButton, openButton);
     }
   }
 
+function openCatalogDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("CentralOfertasDB", 1);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains("catalog")) {
+        db.createObjectStore("catalog");
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}  
+ async function saveCatalogDB(products) {
+  const db = await openCatalogDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("catalog", "readwrite");
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error);
+    };
+
+    tx.objectStore("catalog").put(products, "products");
+  });
+}
+  async function loadCatalogDB() {
+  const db = await openCatalogDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("catalog", "readonly");
+    const request = tx.objectStore("catalog").get("products");
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve(request.result || []);
+    };
+
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files[0];
     if (!file) return;
@@ -402,8 +455,15 @@ item.append(title, price, info, addButton, openButton);
 
     try {
       catalog = readCSV(await file.text());
-      showCatalog();
-      toast("Catálogo importado!");
+showCatalog();
+
+try {
+  await saveCatalogDB(catalog);
+  toast("Catálogo importado e salvo!");
+} catch (error) {
+  console.error(error);
+  toast("Catálogo importado, mas não foi salvo.");
+}
     } catch {
       $("catalogCount").textContent = "Erro ao importar CSV.";
       toast("Verifique o arquivo selecionado.");
@@ -416,5 +476,16 @@ item.append(title, price, info, addButton, openButton);
     "catalogMinDiscount"
   ].forEach(id => {
     $(id).addEventListener("input", showCatalog);
+  });
+loadCatalogDB()
+  .then(products => {
+    if (products.length && catalog.length === 0) {
+      catalog = products;
+      showCatalog();
+      toast("Catálogo recuperado automaticamente!");
+    }
+  })
+  .catch(error => {
+    console.error(error);
   });
 })();
