@@ -366,6 +366,22 @@ openButton.addEventListener("click", () => {
   }
 });
 
+const image = document.createElement("img");
+image.alt = p.title;
+image.loading = "lazy";
+image.style.width = "160px";
+image.style.height = "160px";
+image.style.objectFit = "contain";
+image.style.borderRadius = "10px";
+image.style.marginBottom = "12px";
+
+image.onerror = () => image.remove();
+
+if (p.image_link) {
+  image.src = p.image_link;
+  item.append(image);
+}
+
 item.append(title, price, info, addButton, openButton);
       results.append(item);
     });
