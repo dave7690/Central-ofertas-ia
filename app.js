@@ -342,7 +342,31 @@ addButton.addEventListener("click", () => {
   $("productPrice").value = Number(p.sale_price || p.price);
 });
 
-item.append(title, price, info, addButton);
+const openButton = document.createElement("button");
+openButton.type = "button";
+openButton.textContent = "Abrir produto na Shopee";
+openButton.style.background = "#ee4d2d";
+openButton.style.color = "#fff";
+openButton.style.border = "none";
+openButton.style.padding = "10px 16px";
+openButton.style.borderRadius = "8px";
+openButton.style.cursor = "pointer";
+openButton.style.marginLeft = "8px";
+
+openButton.addEventListener("click", () => {
+  try {
+    const url = new URL(p.product_link);
+    if (url.protocol !== "https:" ||
+        url.hostname !== "shopee.com.br") {
+      throw new Error("Link inválido");
+    }
+    window.open(url.href, "_blank", "noopener,noreferrer");
+  } catch {
+    toast("Endereço do produto indisponível.");
+  }
+});
+
+item.append(title, price, info, addButton, openButton);
       results.append(item);
     });
 
