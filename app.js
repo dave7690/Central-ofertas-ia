@@ -538,7 +538,7 @@ $("processLinks")?.addEventListener("click", () => {
   }
 
   $("processedOffers").innerHTML = links.map((link, i) => `
-  <div class="card" style="margin-top:20px;padding:20px;">
+  <div class="card create-product" style="margin-top:20px;padding:24px;display:grid;gap:12px;background:#fff;border:1px solid #eee;border-radius:16px;">
     <h3>Produto ${i + 1}</h3>
 
     <label>Link do produto</label>
@@ -548,13 +548,49 @@ $("processLinks")?.addEventListener("click", () => {
     <input type="text" placeholder="Nome do produto">
 
     <label>Preço original (R$)</label>
-    <input type="number" min="0" step="0.01">
+    <input class="create-original" type="number" min="0.01" step="0.01" placeholder="Ex.: 199,90">
 
     <label>Preço promocional (R$)</label>
-    <input type="number" min="0" step="0.01">
-
+   <input class="create-promo" type="number" min="0.01" step="0.01" placeholder="Ex.: 89,90">
+<div class="create-discount" style="padding:16px;background:#fff7ed;border-radius:12px;">
+  Informe os preços para calcular o desconto.
+</div>   
     <label>URL da imagem</label>
     <input type="url" placeholder="Endereço da imagem">
   </div>
 `).join("");
+});
+$("processedOffers")?.addEventListener("input", (event) => {
+  const card = event.target.closest(".create-product");
+  if (!card) return;
+
+  const original = Number(card.querySelector(".create-original").value);
+  const promo = Number(card.querySelector(".create-promo").value);
+  const resultado = card.querySelector(".create-discount");
+
+  if (!Number.isFinite(original) ||
+      !Number.isFinite(promo) ||
+      original <= 0 || promo <= 0 || promo >= original) {
+    resultado.textContent = "Informe preços válidos para calcular o desconto.";
+    return;
+  }
+
+  const economia = original - promo;
+  const desconto = Math.floor((economia / original) * 100);
+
+  const moeda = valor => valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+  resultado.innerHTML = `
+    <div>De: <del>${moeda(original)}</del></div>
+    <div style="font-size:26px;color:#16a34a;font-weight:bold;">
+      Por: ${moeda(promo)}
+    </div>
+    <div style="font-size:20px;color:#f97316;font-weight:bold;">
+      ${desconto}% OFF
+    </div>
+    <div>Economia de ${moeda(economia)}</div>
+  `;
 });
