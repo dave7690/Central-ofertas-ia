@@ -537,6 +537,24 @@ $("processLinks")?.addEventListener("click", () => {
     return;
   }
 
-  $("processedOffers").textContent =
-    `${links.length} link(s) recebido(s).`;
+  $("processedOffers").innerHTML = links.map((link, i) => `
+  <div class="card" style="margin-top:20px;padding:20px;">
+    <h3>Produto ${i + 1}</h3>
+
+    <label>Link do produto</label>
+    <input type="url" value="${escapeHtml(link)}" readonly>
+
+    <label>Nome do produto</label>
+    <input type="text" placeholder="Nome do produto">
+
+    <label>Preço original (R$)</label>
+    <input type="number" min="0" step="0.01">
+
+    <label>Preço promocional (R$)</label>
+    <input type="number" min="0" step="0.01">
+
+    <label>URL da imagem</label>
+    <input type="url" placeholder="Endereço da imagem">
+  </div>
+`).join("");
 });
