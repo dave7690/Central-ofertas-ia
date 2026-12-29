@@ -19,6 +19,7 @@
       </div>
       <nav>
         <button class="nav-item active" data-page="dashboard"><span>▦</span> Visão geral</button>
+<button class="nav-item" data-page="create"><span>✚</span> Criar anúncio</button>
         <button class="nav-item" data-page="offers"><span>✦</span> Minhas ofertas</button>
      <button class="nav-item" data-page="catalog"><span>▦</span> Catálogo de produtos</button>   
         <button class="nav-item" data-page="approval"><span>✓</span> Aprovar anúncios <b id="pendingNav">0</b></button>
@@ -66,6 +67,32 @@
         <article class="panel recent-panel"><div class="panel-heading"><div><h3>Ofertas recentes</h3><p>Últimos produtos adicionados</p></div><button class="text-btn" data-go="offers">Ver todas →</button></div><div id="recentList" class="empty-state"><span>🛒</span><b>Nenhuma oferta cadastrada</b><small>Adicione seu primeiro produto para começar.</small><button class="primary-btn" id="firstAdd">＋ Cadastrar primeira oferta</button></div></article>
       </section>
 
+<section class="page" id="page-create">
+  <div class="section-intro">
+    <div>
+      <h2>Criar anúncio</h2>
+      <p>Transforme links de produtos em anúncios promocionais.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Links dos produtos</h3>
+
+    <label for="createLinks">
+      Insira até 20 links, um por linha:
+    </label>
+
+    <textarea id="createLinks" rows="8"
+      placeholder="Cole os links aqui..."
+      style="width:100%;"></textarea>
+
+    <button class="primary-btn" id="processLinks">
+      Processar ofertas
+    </button>
+  </div>
+
+  <div id="processedOffers"></div>
+</section>
       <section class="page" id="page-offers">
         <div class="section-intro"><div><h2>Minhas ofertas</h2><p>Cadastre links de afiliado e organize os produtos que deseja divulgar.</p></div><button class="primary-btn" id="addOffer">＋ Nova oferta</button></div>
         <div class="filter-row"><input id="offerSearch" placeholder="Buscar produto..." aria-label="Buscar produto"><select id="platformFilter"><option value="Todas">Todas as plataformas</option><option>Shopee</option><option>Mercado Livre</option></select><select id="statusFilter"><option value="Todos">Todos os status</option><option value="Pendente">Pendente</option><option value="Aprovada">Aprovada</option><option value="Rejeitada">Rejeitada</option></select></div>
