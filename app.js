@@ -9,9 +9,10 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 let offers = JSON.parse(localStorage.getItem("coia_offers") || "[]");
-const pages = ["dashboard","offers","catalog","approval","schedule","results"];
+const pages = ["dashboard","create","offers","catalog","approval","schedule","results"];
 const titles = {
   dashboard:"Visão geral",
+create:"Criar anúncio",
   offers:"Minhas ofertas",
   catalog:"Catálogo de produtos",
   approval:"Aprovar anúncios",
@@ -507,3 +508,35 @@ loadCatalogDB()
     console.error(error);
   });
 })();
+$("processLinks")?.addEventListener("click", () => {
+  const links = $("createLinks").value
+    .split(/\r?\n/)
+    .map(link => link.trim())
+    .filter(Boolean);
+
+  if (links.length === 0) {
+    toast("Insira pelo menos um link.");
+    return;
+  }
+
+  if (links.length > 20) {
+    toast("Insira no máximo 20 links.");
+    return;
+  }
+
+  const validos = links.every(link => {
+    try {
+      return new URL(link).protocol === "https:";
+    } catch {
+      return false;
+    }
+  });
+
+  if (!validos) {
+    toast("Verifique os links inseridos.");
+    return;
+  }
+
+  $("processedOffers").textContent =
+    `${links.length} link(s) recebido(s).`;
+});
