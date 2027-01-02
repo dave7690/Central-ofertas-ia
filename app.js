@@ -547,13 +547,13 @@ $("processLinks")?.addEventListener("click", () => {
     <label>Nome do produto</label>
     <input type="text" placeholder="Nome do produto">
 
-    <label>Preço original (R$)</label>
+   <label>Preço original (R$) - Opcional</label>
     <input class="create-original" type="number" min="0.01" step="0.01" placeholder="Ex.: 199,90">
 
-    <label>Preço promocional (R$)</label>
+    <label>Preço atual (R$)</label>
    <input class="create-promo" type="number" min="0.01" step="0.01" placeholder="Ex.: 89,90">
 <div class="create-discount" style="padding:16px;background:#fff7ed;border-radius:12px;">
-  Informe os preços para calcular o desconto.
+ Informe o preço atual. Caso exista promoção, informe também o preço original.
 </div>   
     <label>URL da imagem</label>
     <input type="url" placeholder="Endereço da imagem">
@@ -568,20 +568,29 @@ $("processedOffers")?.addEventListener("input", (event) => {
   const promo = Number(card.querySelector(".create-promo").value);
   const resultado = card.querySelector(".create-discount");
 
-  if (!Number.isFinite(original) ||
-      !Number.isFinite(promo) ||
-      original <= 0 || promo <= 0 || promo >= original) {
-    resultado.textContent = "Informe preços válidos para calcular o desconto.";
+  const moeda = valor => valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+  if (!Number.isFinite(promo) || promo <= 0) {
+    resultado.textContent = "Preço atual não informado ou inválido.";
+    return;
+  }
+
+  if (!Number.isFinite(original) || original <= promo) {
+    resultado.innerHTML = `
+      <div>Preço atual:</div>
+      <div style="font-size:26px;color:#16a34a;font-weight:bold;">
+        ${moeda(promo)}
+      </div>
+      <div>Sem desconto informado.</div>
+    `;
     return;
   }
 
   const economia = original - promo;
   const desconto = Math.floor((economia / original) * 100);
-
-  const moeda = valor => valor.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
 
   resultado.innerHTML = `
     <div>De: <del>${moeda(original)}</del></div>
