@@ -557,6 +557,11 @@ $("processLinks")?.addEventListener("click", () => {
 </div>   
     <label>URL da imagem</label>
     <input type="url" placeholder="Endereço da imagem">
+    <button type="button" class="primary-btn create-generate">
+  ✨ Gerar anúncio
+</button>
+
+<div class="create-preview"></div>
   </div>
 `).join("");
 });
@@ -602,4 +607,61 @@ $("processedOffers")?.addEventListener("input", (event) => {
     </div>
     <div>Economia de ${moeda(economia)}</div>
   `;
+});
+$("processedOffers")?.addEventListener("click", (event) => {
+  const button = event.target.closest(".create-generate");
+  if (!button) return;
+
+  const card = button.closest(".create-product");
+  if (!card) return;
+
+  const nome = card.querySelector('input[type="text"]').value.trim();
+  const link = card.querySelector('input[readonly]').value;
+  const original = Number(card.querySelector(".create-original").value);
+  const atual = Number(card.querySelector(".create-promo").value);
+  const preview = card.querySelector(".create-preview");
+
+  if (!nome || !Number.isFinite(atual) || atual <= 0) {
+    toast("Informe o nome e o preço atual do produto.");
+    return;
+  }
+
+  const moeda = valor => valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+
+  let anuncio;
+
+  if (Number.isFinite(original) && original > atual) {
+    const economia = original - atual;
+    const desconto = Math.floor((economia / original) * 100);
+
+    anuncio = `🔥 OFERTA ESPECIAL
+
+${nome}
+
+De: ${moeda(original)}
+Por: ${moeda(atual)}
+🏷️ ${desconto}% OFF
+💰 Economia de ${moeda(economia)}
+
+🔗 Confira o produto:
+${link}`;
+  } else {
+    anuncio = `🛍️ CONFIRA ESTE PRODUTO
+
+${nome}
+
+💰 Preço atual: ${moeda(atual)}
+
+🔗 Confira o produto:
+${link}`;
+  }
+
+  preview.style.whiteSpace = "pre-wrap";
+  preview.style.padding = "16px";
+  preview.style.background = "#fff7ed";
+  preview.style.borderRadius = "12px";
+  preview.textContent = anuncio;
 });
