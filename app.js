@@ -784,3 +784,20 @@ loginForm.addEventListener("submit", async (event) => {
     $("loginMessage").textContent = "Erro de conexão. Tente novamente.";
   }
 });
+// Encerramento da sessão administrativa
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      toast("Não foi possível sair da conta.");
+      return;
+    }
+
+    loginForm.reset();
+    $("loginMessage").textContent = "";
+    updateAuthScreen(null);
+  } catch {
+    toast("Erro ao encerrar a sessão.");
+  }
+});
