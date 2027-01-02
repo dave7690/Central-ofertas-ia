@@ -562,6 +562,9 @@ $("processLinks")?.addEventListener("click", () => {
 </button>
 
 <div class="create-preview"></div>
+<button type="button" class="primary-btn create-copy">
+  📋 Copiar anúncio
+</button>
   </div>
 `).join("");
 });
@@ -664,4 +667,25 @@ ${link}`;
   preview.style.background = "#fff7ed";
   preview.style.borderRadius = "12px";
   preview.textContent = anuncio;
+});
+$("processedOffers")?.addEventListener("click", async (event) => {
+  const button = event.target.closest(".create-copy");
+  if (!button) return;
+
+  const card = button.closest(".create-product");
+  if (!card) return;
+
+  const anuncio = card.querySelector(".create-preview").textContent.trim();
+
+  if (!anuncio) {
+    toast("Gere o anúncio primeiro.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(anuncio);
+    toast("Anúncio copiado com sucesso!");
+  } catch {
+    toast("Não foi possível copiar o anúncio.");
+  }
 });
