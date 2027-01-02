@@ -538,11 +538,7 @@ $("processLinks")?.addEventListener("click", () => {
   }
 
  $("processedOffers").innerHTML = links.map((link, i) => {
-  const produto = catalog.find(p =>
-    p.product_link === link ||
-    p.product_short_link === link
-  );
-
+  const produto = null;
   return `
   <div class="card create-product" style="margin-top:20px;padding:24px;display:grid;gap:12px;background:#fff;border:1px solid #eee;border-radius:16px;">
     <h3>Produto ${i + 1}</h3>
