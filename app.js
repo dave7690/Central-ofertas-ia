@@ -556,7 +556,10 @@ $("processLinks")?.addEventListener("click", () => {
  Informe o preço atual. Caso exista promoção, informe também o preço original.
 </div>   
     <label>URL da imagem</label>
-    <input type="url" placeholder="Endereço da imagem">
+    <input class="create-image-url" type="url" placeholder="Endereço da imagem">
+    <img class="create-image-preview"
+     alt="Imagem do produto"
+     style="display:none;width:100%;max-width:300px;max-height:300px;object-fit:contain;border-radius:12px;margin:auto;">
     <button type="button" class="primary-btn create-generate">
   ✨ Gerar anúncio
 </button>
@@ -687,5 +690,40 @@ $("processedOffers")?.addEventListener("click", async (event) => {
     toast("Anúncio copiado com sucesso!");
   } catch {
     toast("Não foi possível copiar o anúncio.");
+  }
+});
+$("processedOffers")?.addEventListener("change", (event) => {
+  if (!event.target.matches(".create-image-url")) return;
+
+  const card = event.target.closest(".create-product");
+  if (!card) return;
+
+  const imagem = card.querySelector(".create-image-preview");
+  const url = event.target.value.trim();
+
+  imagem.style.display = "none";
+  imagem.removeAttribute("src");
+
+  if (!url) return;
+
+  try {
+    const endereco = new URL(url);
+
+    if (endereco.protocol !== "https:") {
+      throw new Error("URL inválida");
+    }
+
+    imagem.onload = () => {
+      imagem.style.display = "block";
+    };
+
+    imagem.onerror = () => {
+      imagem.style.display = "none";
+      toast("Não foi possível carregar a imagem.");
+    };
+
+    imagem.src = endereco.href;
+  } catch {
+    toast("Informe uma URL de imagem válida.");
   }
 });
