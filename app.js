@@ -336,7 +336,7 @@ if(b.dataset.action==="delete"){
   console.error(error);
   toast("Erro ao aprovar oferta no Supabase.");
   return;
-}();toast("Oferta aprovada. Ela pode ser programada.");}else if(b.dataset.action==="reject"){try {
+}toast("Oferta aprovada. Ela pode ser programada.");}else if(b.dataset.action==="reject"){try {
   await saveOfferToSupabase({
     ...o,
     status: "Rejeitada"
