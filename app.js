@@ -746,3 +746,41 @@ $("processedOffers")?.addEventListener("change", (event) => {
     toast("Informe uma URL de imagem válida.");
   }
 });
+// Autenticação administrativa
+const loginScreen = $("loginScreen");
+const loginForm = $("loginForm");
+const appShell = document.querySelector(".app-shell");
+
+function updateAuthScreen(session) {
+  loginScreen.hidden = Boolean(session);
+  appShell.style.display = session ? "" : "none";
+}
+
+updateAuthScreen(null);
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  updateAuthScreen(session);
+});
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  $("loginMessage").textContent = "Entrando...";
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+
+    if (error) {
+      $("loginMessage").textContent = "Não foi possível entrar. Verifique seus dados.";
+      return;
+    }
+
+    loginForm.reset();
+    $("loginMessage").textContent = "";
+  } catch {
+    $("loginMessage").textContent = "Erro de conexão. Tente novamente.";
+  }
+});
