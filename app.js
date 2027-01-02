@@ -1,3 +1,10 @@
+const SUPABASE_URL = "https://mjclnhhstyighjubqdaf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_e9zAdEESlq42eL-j0obNtg_B4QLWTYu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const $ = (id) => document.getElementById(id);
 
 function escapeHtml(value) {
