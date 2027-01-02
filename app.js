@@ -537,7 +537,13 @@ $("processLinks")?.addEventListener("click", () => {
     return;
   }
 
-  $("processedOffers").innerHTML = links.map((link, i) => `
+ $("processedOffers").innerHTML = links.map((link, i) => {
+  const produto = catalog.find(p =>
+    p.product_link === link ||
+    p.product_short_link === link
+  );
+
+  return `
   <div class="card create-product" style="margin-top:20px;padding:24px;display:grid;gap:12px;background:#fff;border:1px solid #eee;border-radius:16px;">
     <h3>Produto ${i + 1}</h3>
 
@@ -545,18 +551,18 @@ $("processLinks")?.addEventListener("click", () => {
     <input type="url" value="${escapeHtml(link)}" readonly>
 
     <label>Nome do produto</label>
-    <input type="text" placeholder="Nome do produto">
+    <input type="text" placeholder="Nome do produto" value="${escapeHtml(produto?.title || "")}">
 
    <label>Preço original (R$) - Opcional</label>
-    <input class="create-original" type="number" min="0.01" step="0.01" placeholder="Ex.: 199,90">
+    <input class="create-original" type="number" min="0.01" step="0.01" placeholder="Ex.: 199,90" value="${escapeHtml(Number(produto?.price) > Number(produto?.sale_price) && Number(produto?.sale_price) > 0 ? produto.price : "")}">
 
     <label>Preço atual (R$)</label>
-   <input class="create-promo" type="number" min="0.01" step="0.01" placeholder="Ex.: 89,90">
+   <input class="create-promo" type="number" min="0.01" step="0.01" placeholder="Ex.: 89,90" value="${escapeHtml(produto?.sale_price || produto?.price || "")}">
 <div class="create-discount" style="padding:16px;background:#fff7ed;border-radius:12px;">
  Informe o preço atual. Caso exista promoção, informe também o preço original.
 </div>   
     <label>URL da imagem</label>
-    <input class="create-image-url" type="url" placeholder="Endereço da imagem">
+   <input class="create-image-url" type="url" placeholder="Endereço da imagem" value="${escapeHtml(produto?.image_link || "")}">
     <img class="create-image-preview"
      alt="Imagem do produto"
      style="display:none;width:100%;max-width:300px;max-height:300px;object-fit:contain;border-radius:12px;margin:auto;">
@@ -569,7 +575,17 @@ $("processLinks")?.addEventListener("click", () => {
   📋 Copiar anúncio
 </button>
   </div>
-`).join("");
+`;
+}).join("");
+  $("processedOffers").querySelectorAll(".create-product").forEach(card => {
+  card.querySelector(".create-promo").dispatchEvent(
+    new Event("input", { bubbles: true })
+  );
+
+  card.querySelector(".create-image-url").dispatchEvent(
+    new Event("change", { bubbles: true })
+  );
+});
 });
 $("processedOffers")?.addEventListener("input", (event) => {
   const card = event.target.closest(".create-product");
