@@ -15,7 +15,7 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-let offers = JSON.parse(localStorage.getItem("coia_offers") || "[]");
+let offers = [];
 const pages = ["dashboard","create","offers","catalog","approval","schedule","results"];
 const titles = {
   dashboard:"Visão geral",
@@ -26,7 +26,67 @@ create:"Criar anúncio",
   schedule:"Programação",
   results:"Resultados"
 };
-function save(){localStorage.setItem("coia_offers",JSON.stringify(offers));render();}
+function save() {
+  render();
+}
+async function saveOfferToSupabase(offer) {
+  const { error } = await supabaseClient
+    .from("ofertas")
+    .upsert({
+      id_local: offer.id,
+      titulo: offer.name,
+      plataforma: offer.platform,
+      link: offer.link,
+      preco: offer.price === "" ? null : offer.price,
+      comissao: offer.commission === "" ? null : offer.commission,
+      imagem: offer.image || "",
+      status: offer.status,
+      created_at: offer.created
+    }, {
+      onConflict: "id_local"
+    });
+
+  if (error) {
+    throw error;
+  }
+}
+
+async function deleteOfferFromSupabase(id) {
+  const { error } = await supabaseClient
+    .from("ofertas")
+    .delete()
+    .eq("id_local", id);
+
+  if (error) {
+    throw error;
+  }
+}
+async function loadOffersFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("ofertas")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    toast("Erro ao carregar ofertas.");
+    return;
+  }
+
+  offers = data.map(o => ({
+    id: o.id_local,
+    name: o.titulo,
+    platform: o.plataforma,
+    link: o.link,
+    price: o.preco,
+    commission: o.comissao,
+    image: o.imagem || "",
+    status: o.status,
+    created: o.created_at
+  }));
+
+  render();
+}
 function money(v){return v ? Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}) : "Preço não informado";}
 function statusClass(s){return s==="Aprovada"?"approved":s==="Rejeitada"?"rejected":"";}
 function go(page){pages.forEach(p=>$("page-"+p).classList.toggle("active",p===page));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=titles[page];$("sidebar").classList.remove("open");}
@@ -58,7 +118,7 @@ $("productLink").addEventListener("input", () => {
     // Aguarda um link válido.
   }
 });
-$("offerForm").addEventListener("submit",e=>{e.preventDefault();const link=$("productLink").value.trim();if(!/^https?:\/\//i.test(link)){toast("Insira um link válido começando com http:// ou https://.");return;}const editId = Number(e.target.dataset.editId);
+$("offerForm").addEventListener("submit",async e=>{e.preventDefault();const link=$("productLink").value.trim();if(!/^https?:\/\//i.test(link)){toast("Insira um link válido começando com http:// ou https://.");return;}const editId = Number(e.target.dataset.editId);
 if(editId){
   const existing = offers.find(o=>o.id===editId);
   if(existing){
@@ -70,7 +130,14 @@ if(editId){
      commission:$("productCommission").value,
 image:$("productImage").value.trim(),
       status:"Pendente"
-    });
+    });try {
+  await saveOfferToSupabase(existing);
+} catch (error) {
+  console.error(error);
+  toast("Erro ao atualizar oferta no Supabase.");
+  await loadOffersFromSupabase();
+  return;
+}
     delete e.target.dataset.editId;
     e.target.reset();
     $("offerDialog").close();
@@ -80,7 +147,33 @@ image:$("productImage").value.trim(),
     return;
   }
 }
-offers.unshift({id:Date.now(),name:$("productName").value.trim(),platform:$("productPlatform").value,link,price:$("productPrice").value,commission:$("productCommission").value,image:$("productImage").value.trim(),status:"Pendente",created:new Date().toISOString()});e.target.reset();$("offerDialog").close();save();go("offers");toast("Oferta cadastrada e enviada para aprovação.");});
+const newOffer = {
+  id: Date.now(),
+  name: $("productName").value.trim(),
+  platform: $("productPlatform").value,
+  link: link,
+  price: $("productPrice").value,
+  commission: $("productCommission").value,
+  image: $("productImage").value.trim(),
+  status: "Pendente",
+  created: new Date().toISOString()
+};
+
+try {
+  await saveOfferToSupabase(newOffer);
+} catch (error) {
+  console.error(error);
+  toast("Erro ao cadastrar oferta no Supabase.");
+  return;
+}
+
+offers.unshift(newOffer);
+e.target.reset();
+$("offerDialog").close();
+save();
+go("offers");
+toast("Oferta cadastrada e enviada para aprovação.");
+});
 function card(o,actions=true){return `<article class="offer-card"><div class="product-icon">${o.image && /^https:\/\//i.test(o.image) ? `<img src="${escapeHtml(o.image)}" alt="Produto" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" referrerpolicy="no-referrer">` : (o.platform==="Shopee"?"🛍️":"🤝")}</div><div class="product-info"><h4>${escapeHtml(o.name)}</h4><div class="product-meta"><span>${escapeHtml(o.platform)}</span><span>•</span><span>${o.commission?escapeHtml(o.commission)+"% comissão estimada":"Comissão não informada"}</span></div><div class="product-price">${money(o.price)}</div></div><span class="status ${statusClass(o.status)}">${o.status}</span><div class="product-actions">${actions&&o.status==="Pendente"?`<button class="mini-btn approve" data-action="approve" data-id="${o.id}">✓ Aprovar</button><button class="mini-btn reject" data-action="reject" data-id="${o.id}">Rejeitar</button>`:""}<button class="mini-btn" data-action="copy" data-id="${o.id}">Copiar link</button><button class="mini-btn" data-action="delete" data-id="${o.id}">Excluir</button><button class="mini-btn" data-action="edit" data-id="${o.id}">Editar</button><button class="mini-btn" data-action="generate" data-id="${o.id}">Gerar anúncio</button><button class="mini-btn" data-action="prepare" data-id="${o.id}" style="background:#FF8C00;color:#fff;">Preparar anúncio</button><button class="mini-btn" data-action="whatsapp" data-id="${o.id}" style="background:#25D366;color:#fff;">Compartilhar no WhatsApp</button></div></article>`;}
 function bindActions(){document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",async()=>{const o=offers.find(x=>x.id===Number(b.dataset.id));if(!o)return;
 if(b.dataset.action==="prepare"){
@@ -220,12 +313,41 @@ $("productImage").value=o.image||"";
 }
 if(b.dataset.action==="delete"){
   if(confirm("Deseja realmente excluir esta oferta?")){
+    try {
+  await deleteOfferFromSupabase(o.id);
+} catch (error) {
+  console.error(error);
+  toast("Erro ao excluir oferta no Supabase.");
+  return;
+}
     offers=offers.filter(x=>x.id!==o.id);
     save();
     toast("Oferta excluída com sucesso.");
   }
   return;
-}if(b.dataset.action==="approve"){o.status="Aprovada";save();toast("Oferta aprovada. Ela pode ser programada.");}else if(b.dataset.action==="reject"){o.status="Rejeitada";save();toast("Oferta rejeitada.");}else if(b.dataset.action==="copy"){try{await navigator.clipboard.writeText(o.link);toast("Link copiado.");}catch{toast("Não foi possível copiar automaticamente.");}}}));}
+}if(b.dataset.action==="approve"){try {
+  await saveOfferToSupabase({
+    ...o,
+    status: "Aprovada"
+  });
+  o.status = "Aprovada";
+  save();
+} catch (error) {
+  console.error(error);
+  toast("Erro ao aprovar oferta no Supabase.");
+  return;
+}();toast("Oferta aprovada. Ela pode ser programada.");}else if(b.dataset.action==="reject"){try {
+  await saveOfferToSupabase({
+    ...o,
+    status: "Rejeitada"
+  });
+  o.status = "Rejeitada";
+  save();
+} catch (error) {
+  console.error(error);
+  toast("Erro ao rejeitar oferta no Supabase.");
+  return;
+}toast("Oferta rejeitada.");}else if(b.dataset.action==="copy"){try{await navigator.clipboard.writeText(o.link);toast("Link copiado.");}catch{toast("Não foi possível copiar automaticamente.");}}}));}
 function render(){const pending=offers.filter(o=>o.status==="Pendente"),approved=offers.filter(o=>o.status==="Aprovada");$("statTotal").textContent=offers.length;$("statPending").textContent=pending.length;$("statApproved").textContent=approved.length;$("pendingNav").textContent=pending.length;$("approvalCount").textContent=pending.length+" aguardando";const count=Math.min(approved.length,20),pct=Math.round(count/20*100);$("goalCount").textContent=count;$("goalPercent").textContent=pct+"%";$("goalSidebar").textContent=count+" de 20 ofertas";$("goalProgress").style.width=pct+"%";$("goalProgressMain").style.width=pct+"%";
 $("recentList").innerHTML=offers.length?offers.slice(0,4).map(o=>card(o,false)).join(""):`<span>🛒</span><b>Nenhuma oferta cadastrada</b><small>Adicione seu primeiro produto para começar.</small><button class="primary-btn" id="firstAddAgain">＋ Cadastrar primeira oferta</button>`;
 if($("firstAddAgain"))$("firstAddAgain").addEventListener("click",openDialog);
@@ -764,6 +886,17 @@ updateAuthScreen(null);
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
   updateAuthScreen(session);
+
+  if (session && loginScreen.hidden) {
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+      setTimeout(() => {
+        loadOffersFromSupabase();
+      }, 0);
+    }
+  } else {
+    offers = [];
+    render();
+  }
 });
 
 loginForm.addEventListener("submit", async (event) => {
