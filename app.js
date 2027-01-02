@@ -751,9 +751,13 @@ const loginScreen = $("loginScreen");
 const loginForm = $("loginForm");
 const appShell = document.querySelector(".app-shell");
 
+
 function updateAuthScreen(session) {
-  loginScreen.hidden = Boolean(session);
-  appShell.style.display = session ? "" : "none";
+  const adminId = "ef1a5e92-e2e1-4d93-be7a-5586a2b53802";
+  const isAdmin = session?.user?.id === adminId;
+
+  loginScreen.hidden = isAdmin;
+  appShell.style.display = isAdmin ? "" : "none";
 }
 
 updateAuthScreen(null);
